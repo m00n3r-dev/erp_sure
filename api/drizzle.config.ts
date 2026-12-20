@@ -5,6 +5,6 @@ export default defineConfig({
   schema: './src/db/schema.ts',
   out: './drizzle',
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? 'postgres://postgres:erp_admin_local@localhost:5432/postgres',
+    url: process.env.DATABASE_URL ?? '',
   },
 });
