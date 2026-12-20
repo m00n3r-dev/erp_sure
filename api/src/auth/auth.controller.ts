@@ -1,10 +1,9 @@
-import { Body, Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AuthService } from './auth.service.js';
 import { Public } from './public.decorator.js';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './auth.constants.js';
-import type { Request } from 'express';
 import type { RequestUser } from './session.guard.js';
 
 const loginSchema = z.object({
@@ -31,6 +30,12 @@ export class AuthController {
       path: '/',
     });
     return { user };
+  }
+
+  /** Who is asking? The guard already resolved the session; 401 if none. */
+  @Get('me')
+  me(@Req() req: Request): { user: RequestUser } {
+    return { user: req.user! };
   }
 
   @Post('logout')
