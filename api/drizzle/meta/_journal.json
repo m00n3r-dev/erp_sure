@@ -8,6 +8,13 @@
       "when": 1797782065061,
       "tag": "0000_rbac_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797784180024,
+      "tag": "0001_tenant_memberships",
+      "breakpoints": true
     }
   ]
 }

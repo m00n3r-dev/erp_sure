@@ -98,3 +98,23 @@ export type Role = typeof roles.$inferSelect;
 export type NewRole = typeof roles.$inferInsert;
 export type RolePermission = typeof rolePermissions.$inferSelect;
 export type UserRole = typeof userRoles.$inferSelect;
+
+export const tenantMemberships = pgTable(
+  'tenant_memberships',
+  {
+    id: primaryTypeId('mem'),
+    userId: typeId('user', 'user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tenantId: typeId('tenant', 'tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('tenant_memberships_user_id_idx').on(t.userId),
+    uniqueIndex('tenant_memberships_unique').on(t.userId, t.tenantId),
+  ],
+);
+
+export type TenantMembership = typeof tenantMemberships.$inferSelect;

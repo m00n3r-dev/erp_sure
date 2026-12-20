@@ -21,7 +21,8 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "seed:user": "bun --env-file=.env scripts/seed-user.ts",
-    "seed:rbac": "bun --env-file=.env scripts/seed-rbac.ts"
+    "seed:rbac": "bun --env-file=.env scripts/seed-rbac.ts",
+    "seed:tenant": "bun --env-file=.env scripts/seed-tenant.ts"
   },
   "dependencies": {
     "@nestjs/authorization": "^1.0.0",
