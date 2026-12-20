@@ -1,46 +1,37 @@
-import { Alert, Button, Card, Space, Spin, Typography } from 'antd';
+import { Typography } from 'antd';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api, ApiError } from './lib/api-client';
-import { authKeys } from './features/ping/queries';
+import { api } from './lib/api-client';
+import { authKeys } from './features/auth/queries';
+import { LoginPage } from './features/auth/LoginPage';
 
 /**
- * Temporary demonstration of the standard data-fetching pattern.
- * Replace with real screens (login, layout) once they exist.
+ * Temporary app shell: shows the login page until signed in.
+ * Replace with the real layout + routing once screens exist.
  */
 function App() {
-  // Example: hitting a protected endpoint. 401 here means the session
-  // pattern works end-to-end and the login screen is the next step.
+  const [loggedInEmail, setLoggedInEmail] = useState<string | null>(null);
+
+  // Confirm the session on load: if the cookie is valid we skip the login page.
   const me = useQuery({
     queryKey: authKeys.me(),
-    queryFn: () => api.get<{ user: unknown }>('/auth/me'),
+    queryFn: () => api.get<{ user: { email: string } | null }>('/auth/me'),
     retry: false,
+    enabled: !loggedInEmail,
   });
 
-  return (
-    <Space direction="vertical" size="large" style={{ maxWidth: 480, margin: '48px auto', display: 'flex' }}>
-      <Card title="TanStack Query foundation">
+  if (loggedInEmail || me.data?.user) {
+    return (
+      <div style={{ maxWidth: 480, margin: '48px auto' }}>
+        <Typography.Title level={4}>Signed in</Typography.Title>
         <Typography.Paragraph>
-          Providers, query client and API client are wired. This card shows the standard pattern:
-          a <code>useQuery</code> hook with a resource-scoped key, loading and error states.
+          Welcome, {loggedInEmail ?? me.data?.user?.email}. The app layout comes next.
         </Typography.Paragraph>
-        {me.isPending && <Spin />}
-        {me.error instanceof ApiError && me.error.status === 401 && (
-          <Alert type="info" showIcon message="Not signed in" description="Login screen comes next." />
-        )}
-        {me.error instanceof ApiError && me.error.status !== 401 && (
-          <Alert type="error" showIcon message="API unreachable" description={me.error.message} />
-        )}
-        {me.data && <Alert type="success" showIcon message={`Signed in as ${JSON.stringify(me.data.user)}`} />}
-        <Button
-          type="primary"
-          style={{ marginTop: 16 }}
-          onClick={() => me.refetch()}
-        >
-          Refetch
-        </Button>
-      </Card>
-    </Space>
-  );
+      </div>
+    );
+  }
+
+  return <LoginPage onLoggedIn={(user) => setLoggedInEmail(user.email)} />;
 }
 
 export default App;
