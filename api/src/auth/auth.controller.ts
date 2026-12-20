@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AuthService } from './auth.service.js';
 import { Public } from './public.decorator.js';
-import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './auth.constants.js';
+import { Can } from '@nestjs/authorization';import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './auth.constants.js';
 import type { RequestUser } from './session.guard.js';
 
 const loginSchema = z.object({
@@ -15,7 +15,8 @@ const loginSchema = z.object({
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
-  @Public()
+  @Public() // skips SessionGuard: a guest may log in
+  @Can.Anyone() // skips AuthorizationGuard's deny-by-default
   @Post('login')
   async login(
     @Body({ schema: loginSchema }) body: { email: string; password: string },
@@ -33,11 +34,13 @@ export class AuthController {
   }
 
   /** Who is asking? The guard already resolved the session; 401 if none. */
+  @Can.Anyone()
   @Get('me')
   me(@Req() req: Request): { user: RequestUser } {
     return { user: req.user! };
   }
 
+  @Can.Anyone() // any signed-in user may sign themselves out
   @Post('logout')
   @HttpCode(204)
   async logout(

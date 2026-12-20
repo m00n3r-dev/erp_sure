@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797771427317,
-      "tag": "0000_init_users_tenants",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797771573573,
-      "tag": "0001_remove_tenant_type_id",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797772110280,
-      "tag": "0003_add_sessions",
+      "when": 1797782065061,
+      "tag": "0000_rbac_tables",
       "breakpoints": true
     }
   ]

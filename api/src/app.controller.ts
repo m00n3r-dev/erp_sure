@@ -6,6 +6,7 @@ import { Public } from './auth/public.decorator.js';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
+  /** Sample route: public (no session). Real app routes will require permissions. */
   @Public()
   @Get()
   getHello(): string {
