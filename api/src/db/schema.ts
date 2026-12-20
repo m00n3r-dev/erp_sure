@@ -1,5 +1,5 @@
-import { pgTable, text, timestamp } from 'drizzle-orm/pg-core';
-import { primaryTypeId } from './type-id.js';
+import { index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { primaryTypeId, typeId } from './type-id.js';
 
 export const users = pgTable('users', {
   /** Primary key, generated with the `user_` prefix. */
@@ -23,7 +23,24 @@ export const tenants = pgTable('tenants', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: primaryTypeId('sess'),
+    userId: typeId('user', 'user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** SHA-256 hash of the opaque session token; the raw token only lives in the cookie. */
+    tokenHash: text('token_hash').notNull().unique(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('sessions_user_id_idx').on(t.userId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Tenant = typeof tenants.$inferSelect;
 export type NewTenant = typeof tenants.$inferInsert;
+export type Session = typeof sessions.$inferSelect;
+export type NewSession = typeof sessions.$inferInsert;

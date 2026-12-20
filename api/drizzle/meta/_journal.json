@@ -15,6 +15,13 @@
       "when": 1797771573573,
       "tag": "0001_remove_tenant_type_id",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797772110280,
+      "tag": "0003_add_sessions",
+      "breakpoints": true
     }
   ]
 }
