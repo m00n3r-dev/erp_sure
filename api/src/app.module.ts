@@ -1,9 +1,21 @@
 import { Module } from '@nestjs/common';
+import { DrizzleModule } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import * as schema from './db/schema.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
 @Module({
-  imports: [],
+  imports: [
+    DrizzleModule.forRootAsync({
+      useFactory: async () => {
+        const db = drizzle(process.env.DATABASE_URL ?? 'postgres://postgres:erp_admin_local@localhost:5432/postgres', { schema });
+        await migrate(db, { migrationsFolder: './drizzle' });
+        return { db };
+      },
+    }),
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
